@@ -4,10 +4,6 @@
 
 using namespace std;
 
-// ==========================================
-// СЛОЖНАЯ ПОДСИСТЕМА (Subsystem Classes)
-// ==========================================
-
 class InventorySystem {
 public:
     bool checkStock(const string& item) {
@@ -42,58 +38,45 @@ public:
     }
 };
 
-// ==========================================
-// ФАСАД (Facade)
-// ==========================================
 
 class OrderFacade {
 private:
-    // Фасад хранит ссылки на компоненты сложной подсистемы
+    
     InventorySystem inventory;
     PaymentSystem payment;
     LogisticsSystem logistics;
     NotificationSystem notifications;
 
 public:
-    // Один простой метод, скрывающий всю внутреннюю кухню
+    
     void placeOrder(const string& item, double price, const string& paymentDetails, const string& address) {
         cout << "=== НАЧАЛО ОБРАБОТКИ ЗАКАЗА ===" << endl;
         
-        // 1. Проверяем остатки
+        
         if (!inventory.checkStock(item)) {
             cout << "Ошибка: Товар отсутствует на складе!" << endl;
             return;
         }
         
-        // 2. Списываем деньги
+        
         if (!payment.processPayment(price, paymentDetails)) {
             cout << "Ошибка: Оплата не прошла!" << endl;
             return;
         }
         
-        // 3. Резервируем на складе
         inventory.reserveItem(item);
         
-        // 4. Передаем в службу доставки
         logistics.arrangeDelivery(item, address);
         
-        // 5. Оповещаем клиента
         notifications.sendEmailConfirmation(address);
         
         cout << "=== ЗАКАЗ УСПЕШНО ОФОРМЛЕН ===" << endl;
     }
 };
 
-// ==========================================
-// КЛИЕНТСКИЙ КОД
-// ==========================================
-
 int main() {
-    // Клиент создает один объект фасада
     OrderFacade orderFacade;
     
-    // Клиенту не нужно знать про Склад, Логистику, Оплату и Email. 
-    // Он просто вызывает один понятный метод.
     orderFacade.placeOrder("Смартфон", 49990.0, "Карта *4321", "г. Москва, ул. Ленина, д. 10");
     
     return 0;
