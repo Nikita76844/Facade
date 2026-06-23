@@ -1,0 +1,100 @@
+#include <iostream>
+#include <string>
+#include <vector>
+
+using namespace std;
+
+// ==========================================
+// СЛОЖНАЯ ПОДСИСТЕМА (Subsystem Classes)
+// ==========================================
+
+class InventorySystem {
+public:
+    bool checkStock(const string& item) {
+        cout << "[Склад]: Проверка наличия товара '" << item << "'... Доступно." << endl;
+        return true;
+    }
+    
+    void reserveItem(const string& item) {
+        cout << "[Склад]: Товар '" << item << "' зарезервирован для заказа." << endl;
+    }
+};
+
+class PaymentSystem {
+public:
+    bool processPayment(double amount, const string& paymentDetails) {
+        cout << "[Оплата]: Списание суммы " << amount << " руб. через '" << paymentDetails << "'... Успешно." << endl;
+        return true;
+    }
+};
+
+class LogisticsSystem {
+public:
+    void arrangeDelivery(const string& item, const string& address) {
+        cout << "[Логистика]: Оформлена доставка товара '" << item << "' по адресу: " << address << endl;
+    }
+};
+
+class NotificationSystem {
+public:
+    void sendEmailConfirmation(const string& address) {
+        cout << "[Уведомления]: Email-подтверждение заказа отправлено на адрес клиента." << endl;
+    }
+};
+
+// ==========================================
+// ФАСАД (Facade)
+// ==========================================
+
+class OrderFacade {
+private:
+    // Фасад хранит ссылки на компоненты сложной подсистемы
+    InventorySystem inventory;
+    PaymentSystem payment;
+    LogisticsSystem logistics;
+    NotificationSystem notifications;
+
+public:
+    // Один простой метод, скрывающий всю внутреннюю кухню
+    void placeOrder(const string& item, double price, const string& paymentDetails, const string& address) {
+        cout << "=== НАЧАЛО ОБРАБОТКИ ЗАКАЗА ===" << endl;
+        
+        // 1. Проверяем остатки
+        if (!inventory.checkStock(item)) {
+            cout << "Ошибка: Товар отсутствует на складе!" << endl;
+            return;
+        }
+        
+        // 2. Списываем деньги
+        if (!payment.processPayment(price, paymentDetails)) {
+            cout << "Ошибка: Оплата не прошла!" << endl;
+            return;
+        }
+        
+        // 3. Резервируем на складе
+        inventory.reserveItem(item);
+        
+        // 4. Передаем в службу доставки
+        logistics.arrangeDelivery(item, address);
+        
+        // 5. Оповещаем клиента
+        notifications.sendEmailConfirmation(address);
+        
+        cout << "=== ЗАКАЗ УСПЕШНО ОФОРМЛЕН ===" << endl;
+    }
+};
+
+// ==========================================
+// КЛИЕНТСКИЙ КОД
+// ==========================================
+
+int main() {
+    // Клиент создает один объект фасада
+    OrderFacade orderFacade;
+    
+    // Клиенту не нужно знать про Склад, Логистику, Оплату и Email. 
+    // Он просто вызывает один понятный метод.
+    orderFacade.placeOrder("Смартфон", 49990.0, "Карта *4321", "г. Москва, ул. Ленина, д. 10");
+    
+    return 0;
+}
